@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestor de Tareas ES6+</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #e2e8f0; display: flex; justify-content: center; padding-top: 50px; }
+        .todo-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #1e293b; margin-bottom: 20px; }
+        
+        .input-group { display: flex; gap: 8px; margin-bottom: 20px; }
+        input { flex: 1; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; }
+        input:focus { border-color: #3b82f6; }
+        button#add-btn { background: #3b82f6; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        ul { list-style: none; padding: 0; }
+        li { background: #f8fafc; margin-bottom: 8px; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #3b82f6; transition: 0.3s; }
+        
+        /* (b) Estilo para tarea completada */
+        .completada { text-decoration: line-through; opacity: 0.5; border-left-color: #94a3b8; }
+        
+        .delete-btn { background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .contador { margin-top: 15px; font-size: 0.9em; color: #64748b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="todo-card">
+        <h2>Mis Tareas</h2>
+        
+        <form id="todo-form" class="input-group">
+            <input type="text" id="todo-input" placeholder="Nueva tarea...">
+            <button type="submit" id="add-btn">Añadir</button>
+        </form>
+
+        <ul id="todo-list"></ul>
+
+        <div class="contador">Pendientes: <span id="count">0</span></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('todo-form');
+        const input = document.getElementById('todo-input');
+        const list = document.getElementById('todo-list');
+        const countSpan = document.getElementById('count');
+
+        const updateCounter = () => {
+            const pending = list.querySelectorAll('li:not(.completada)').length;
+            countSpan.innerText = pending;
+        };
+
+        form.addEventListener('submit', (e) => {
+            // (a) preventDefault
+            e.preventDefault();
+            const taskText = input.value.trim();
+
+            // (e) No permitir tareas vacías
+            if (taskText === "") return;
+
+            // (a) createElement
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="task-text">${taskText}</span>
+                <button class="delete-btn">Eliminar</button>
+            `;
+
+            // (b) Marcar como completada (classList.toggle)
+            li.querySelector('.task-text').addEventListener('click', () => {
+                li.classList.toggle('completada');
+                updateCounter();
+            });
+
+            // (c) Botón eliminar (.remove)
+            li.querySelector('.delete-btn').addEventListener('click', () => {
+                li.remove();
+                updateCounter();
+            });
+
+            list.appendChild(li);
+            input.value = "";
+            updateCounter();
+        });
+    </script>
+</body>
+</html>

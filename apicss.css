@@ -1,0 +1,78 @@
+/* (a) Variables CSS y Paleta Coherente */
+:root {
+    --color-primario: #2563eb;
+    --color-fondo: #f8fafc;
+    --color-tarjeta: #ffffff;
+    --color-error: #ef4444;
+    --radio: 12px;
+    --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background-color: var(--color-fondo);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #1e293b;
+    margin: 0;
+    padding: 20px;
+}
+
+/* (b) Layout Responsive con Grid */
+.contenedor-dinamico {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+/* (c) Tarjetas con sombras, border-radius y hover */
+.card-pro {
+    background: var(--color-tarjeta);
+    border-radius: var(--radio);
+    padding: 20px;
+    box-shadow: var(--sombra);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.card-pro:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* (d) Estados Visuales */
+.loading-pulsante {
+    font-weight: bold;
+    color: var(--color-primario);
+    animation: pulso 1.5s infinite;
+}
+
+@keyframes pulso {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { opacity: 0.4; }
+}
+
+.error-container {
+    background-color: #fee2e2;
+    color: var(--color-error);
+    border: 2px solid var(--color-error);
+    padding: 20px;
+    border-radius: var(--radio);
+    text-align: center;
+}
+
+/* (e) Input de búsqueda estilizado */
+.input-pro {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.input-pro:focus {
+    outline: none;
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}

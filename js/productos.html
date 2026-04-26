@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda de Productos - Filtros</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
+        .filtros { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; }
+        .contenedor-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .tarjeta { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; box-shadow: 2px 2px 10px rgba(0,0,0,0.05); }
+        .precio { font-weight: bold; color: #2c3e50; }
+        .stock-falso { color: #e74c3c; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <h2>Panel de Productos</h2>
+
+    <div class="filtros">
+        <input type="text" id="busqueda" placeholder="Buscar por nombre...">
+
+        <select id="categoria">
+            <option value="todos">Todas las categorías</option>
+            <option value="Electro">Electro</option>
+            <option value="Muebles">Muebles</option>
+        </select>
+
+        <label>
+            Precio Máx: $<span id="precioElegido">1000</span>
+            <input type="range" id="rangoPrecio" min="0" max="1000" value="1000">
+        </label>
+
+        <label>
+            <input type="checkbox" id="soloStock"> Solo con stock
+        </label>
+    </div>
+
+    <div id="grid-productos" class="contenedor-productos"></div>
+
+    <script>
+        // Array de 8 productos (al menos)
+        const productos = [
+            { id: 1, nombre: "Celular Samsung", precio: 850, categoria: "Electro", enStock: true },
+            { id: 2, nombre: "Auriculares Sony", precio: 120, categoria: "Electro", enStock: true },
+            { id: 3, nombre: "Escritorio Gamer", precio: 450, categoria: "Muebles", enStock: false },
+            { id: 4, nombre: "Silla de Oficina", precio: 280, categoria: "Muebles", enStock: true },
+            { id: 5, nombre: "Microondas LG", precio: 300, categoria: "Electro", enStock: true },
+            { id: 6, nombre: "Cama Sommier", precio: 900, categoria: "Muebles", enStock: false },
+            { id: 7, nombre: "Mouse Inalámbrico", precio: 45, categoria: "Electro", enStock: true },
+            { id: 8, nombre: "Lámpara de Pie", precio: 95, categoria: "Muebles", enStock: true }
+        ];
+
+        const grid = document.getElementById('grid-productos');
+        const inputBusqueda = document.getElementById('busqueda');
+        const selectCat = document.getElementById('categoria');
+        const inputRango = document.getElementById('rangoPrecio');
+        const checkStock = document.getElementById('soloStock');
+        const labelPrecio = document.getElementById('precioElegido');
+
+        // (a) Mostrar productos usando .map()
+        const dibujarProductos = (lista) => {
+            grid.innerHTML = lista.map(p => `
+                <div class="tarjeta">
+                    <h3>${p.nombre}</h3>
+                    <p>Categoría: ${p.categoria}</p>
+                    <p class="precio">$${p.precio}</p>
+                    <p class="${p.enStock ? '' : 'stock-falso'}">
+                        ${p.enStock ? '✅ Disponible' : '❌ Sin Stock'}
+                    </p>
+                </div>
+            `).join(''); // El join('') es vital para que no aparezcan comas en el HTML
+        };
+
+        // Función central para combinar todos los filtros
+        const filtrarYMostrar = () => {
+            const txt = inputBusqueda.value.toLowerCase();
+            const catSeleccionada = selectCat.value;
+            const precioMax = parseInt(inputRango.value);
+            const mostrarSoloStock = checkStock.checked;
+
+            labelPrecio.innerText = precioMax;
+
+            // Filtramos el array original basándonos en todos los inputs
+            const filtrados = productos.filter(p => {
+                const coincideNombre = p.nombre.toLowerCase().includes(txt);
+                const coincideCat = catSeleccionada === "todos" || p.categoria === catSeleccionada;
+                const coincidePrecio = p.precio <= precioMax;
+                const coincideStock = !mostrarSoloStock || p.enStock;
+
+                return coincideNombre && coincideCat && coincidePrecio && coincideStock;
+            });
+
+            dibujarProductos(filtrados);
+        };
+
+        // Escuchamos cambios en tiempo real
+        inputBusqueda.addEventListener('input', filtrarYMostrar);
+        selectCat.addEventListener('change', filtrarYMostrar);
+        inputRango.addEventListener('input', filtrarYMostrar);
+        checkStock.addEventListener('change', filtrarYMostrar);
+
+        // Render inicial
+        dibujarProductos(productos);
+    </script>
+</body>
+</html>

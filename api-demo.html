@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador Poké-API Pro</title>
+    <link rel="stylesheet" href="apicss.css">
+    <style>
+        /* Estilos específicos para esta página si no quieres usar el externo aún */
+        .search-container { text-align: center; margin: 30px 0; }
+        .info-busqueda { color: var(--secundario); font-size: 0.9em; margin-bottom: 10px; height: 20px; }
+        
+        /* Estilo para las tarjetas de Pokémon */
+        .poke-card { text-align: center; }
+        .poke-card img { width: 120px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2)); }
+        .poke-id { background: #eee; border-radius: 4px; padding: 2px 8px; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+
+    <h2>Explorador de Pokémon</h2>
+
+    <div class="search-container">
+        <input type="text" id="txtBuscar" class="input-pro" placeholder="Escribe el nombre de un Pokémon...">
+        <div id="status-info" class="info-busqueda">Escribe al menos 3 letras...</div>
+    </div>
+
+    <div id="grid-pokemon" class="grid-layout">
+        </div>
+
+    <script>
+        const grid = document.getElementById('grid-pokemon');
+        const inputBusqueda = document.getElementById('txtBuscar');
+        const statusMsg = document.getElementById('status-info');
+
+        let todosLosPokemons = []; // Para guardar los datos originales
+
+        // 1. Función para obtener datos iniciales (FETCH)
+        const cargarDatos = async () => {
+            statusMsg.innerHTML = '<span class="loading-pulsante">Cargando datos de la API...</span>';
+            try {
+                const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=50');
+                if (!res.ok) throw new Error("Error de conexión");
+                const data = await res.json();
+                
+                // Obtenemos detalles para tener imágenes (esto lo hace ver mejor)
+                const promesas = data.results.map(p => fetch(p.url).then(r => r.json()));
+                todosLosPokemons = await Promise.all(promesas);
+
+                statusMsg.innerText = "¡Listo! Busca tu favorito.";
+                renderizarCards(todosLosPokemons);
+            } catch (error) {
+                grid.innerHTML = `<div class="error-container">⚠️ Error: ${error.message}</div>`;
+            }
+        };
+
+        // 2. Función para dibujar las tarjetas (MAP)
+        const renderizarCards = (lista) => {
+            grid.innerHTML = lista.map(p => `
+                <div class="card-pro poke-card">
+                    <span class="poke-id">#${p.id}</span>
+                    <img src="${p.sprites.front_default}" alt="${p.name}">
+                    <h3 style="text-transform: capitalize;">${p.name}</h3>
+                    <p>Tipo: ${p.types.map(t => t.type.name).join(', ')}</p>
+                </div>
+            `).join('');
+        };
+
+        // 3. Lógica del buscador dinámico (Punto 5)
+        inputBusqueda.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+
+            if (term.length < 3) {
+                statusMsg.innerText = "Escribe al menos 3 letras...";
+                renderizarCards(todosLosPokemons); // Mostramos todos de nuevo
+                return;
+            }
+
+            statusMsg.innerText = "Buscando...";
+
+            // Filtro local con ES6+
+            const filtrados = todosLosPokemons.filter(p => 
+                p.name.toLowerCase().includes(term)
+            );
+
+            if (filtrados.length === 0) {
+                statusMsg.innerText = "No hay resultados para '" + term + "'";
+                grid.innerHTML = "";
+            } else {
+                statusMsg.innerText = `Se encontraron ${filtrados.length} resultados.`;
+                renderizarCards(filtrados);
+            }
+        });
+
+        cargarDatos();
+    </script>
+</body>
+</html>
